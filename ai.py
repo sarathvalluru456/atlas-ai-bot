@@ -52,5 +52,5 @@ def ask_ai(user_message, history=""):
         return data["choices"][0]["message"]["content"]
 
     except Exception as e:
-        print("AI ERROR:", repr(e))
-        return "I couldn't generate a response right now. Please try again."
+        print("AI ERROR:", repr(e), flush=True)
+        return f"AI ERROR: {type(e).__name__}: {e}"
