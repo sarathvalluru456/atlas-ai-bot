@@ -16,6 +16,9 @@ Keep responses under 250 words unless the user asks for detail.
 """
 
 def ask_ai(user_message, history=""):
+    if not API_KEY:
+        return "AI service is not configured. OpenRouter API key is missing."
+
     url = "https://openrouter.ai/api/v1/chat/completions"
 
     headers = {
@@ -26,13 +29,41 @@ def ask_ai(user_message, history=""):
     payload = {
         "model": "qwen/qwen-2.5-72b-instruct",
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": history + "\nUser: " + user_message}
-        ]
+            {
+                "role": "system",
+                "content": SYSTEM_PROMPT
+            },
+            {
+                "role": "user",
+                "content": history + "\nUser: " + user_message
+            }
+        ],
+        "max_tokens": 400
     }
 
-    response = requests.post(url, headers=headers, json=payload, timeout=60)
-    response.raise_for_status()
+    try:
+        response = requests.post(
+            url,
+            headers=headers,
+            json=payload,
+            timeout=45
+        )
 
-    data = response.json()
-    return data["choices"][0]["message"]["content"]
+        if response.status_code != 200:
+            return f"AI service error ({response.status_code}). Please try again."
+
+        data = response.json()
+
+        if "choices" not in data or not data["choices"]:
+            return "I couldn't generate a response right now. Please try again."
+
+        return data["choices"][0]["message"]["content"]
+
+    except requests.exceptions.Timeout:
+        return "The AI service took too long to respond. Please try again."
+
+    except requests.exceptions.RequestException:
+        return "I couldn't connect to the AI service. Please try again."
+
+    except Exception:
+        return "Something went wrong while generating the response. Please try again."
