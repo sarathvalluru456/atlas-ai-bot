@@ -25,7 +25,7 @@ def ask_ai(user_message, history=""):
         }
 
         payload = {
-            "model": "qwen/qwen-2.5-72b-instruct",
+            "model": "qwen/qwen-2.5-7b-instruct",
             "messages": [
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {
